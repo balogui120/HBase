@@ -1,0 +1,83 @@
+# Entrar al shell de HBase desde el contenedor
+$ docker exec -it hbase hbase shell
+
+# -------------------------------
+# 1️⃣ Comprobaciones iniciales
+# -------------------------------
+hbase(main):001:0> version           # Mostrar la versión instalada
+hbase(main):002:0> status            # Ver el estado del clúster
+hbase(main):003:0> whoami            # Mostrar el usuario actual
+hbase(main):004:0> list              # Listar tablas existentes
+
+# -------------------------------
+# 2️⃣ Crear tabla
+# -------------------------------
+hbase(main):005:0> create 'users', 'info'   # Crear tabla con una column family
+hbase(main):006:0> describe 'users'         # Ver estructura y configuración
+
+# -------------------------------
+# 3️⃣ Insertar datos
+# -------------------------------
+hbase(main):007:0> put 'users', 'u1', 'info:name', 'Ana'
+hbase(main):008:0> put 'users', 'u2', 'info:name', 'Luis'
+hbase(main):009:0> put 'users', 'u1', 'info:city', 'Sevilla'
+hbase(main):010:0> put 'users', 'u2', 'info:city', 'Madrid'
+
+# -------------------------------
+# 4️⃣ Consultar datos
+# -------------------------------
+hbase(main):011:0> get 'users', 'u1'                     # Leer una fila completa
+hbase(main):012:0> get 'users', 'u1', {COLUMNS => ['info:city']}   # Leer una columna específica
+
+# -------------------------------
+# 5️⃣ Escanear tabla completa
+# -------------------------------
+hbase(main):013:0> scan 'users'                                        # Todas las filas
+hbase(main):014:0> scan 'users', {STARTROW => 'u1', STOPROW => 'u3'}   # Escaneo por rango
+hbase(main):015:0> scan 'users', {COLUMNS => ['info:name']}            # Solo columna "name"
+
+# -------------------------------
+# 6️⃣ Añadir más datos (para ver orden lexicográfico)
+# -------------------------------
+hbase(main):016:0> put 'users', 'u10', 'info:name', 'Laura'
+hbase(main):017:0> put 'users', 'u3', 'info:name', 'Mario'
+hbase(main):018:0> scan 'users'     # Observar el orden: u1, u10, u2, u3...
+
+# -------------------------------
+# 7️⃣ Actualizar valores
+# -------------------------------
+hbase(main):019:0> put 'users', 'u1', 'info:city', 'Córdoba'   # Actualizar celda
+hbase(main):020:0> get 'users', 'u1'                           # Verificar actualización
+
+# -------------------------------
+# 8️⃣ Eliminar datos
+# -------------------------------
+hbase(main):021:0> delete 'users', 'u2', 'info:city'   # Eliminar una celda
+hbase(main):022:0> deleteall 'users', 'u3'             # Eliminar toda una fila
+hbase(main):023:0> count 'users'                       # Contar filas activas
+
+# -------------------------------
+# 9️⃣ Deshabilitar y eliminar tabla
+# -------------------------------
+hbase(main):024:0> disable 'users'    # Deshabilitar antes de borrar
+hbase(main):025:0> drop 'users'       # Eliminar definitivamente
+hbase(main):026:0> list               # Verificar que ya no existe
+
+# -------------------------------
+# 🔟 Ver datos físicos en HDFS (fuera del shell)
+# -------------------------------
+$ hdfs dfs -ls /hbase/data/default/
+$ hdfs dfs -ls /hbase/data/default/users/
+
+# -------------------------------
+# 1️⃣1️⃣ (Opcional) Crear segunda tabla para práctica
+# -------------------------------
+hbase(main):027:0> create 'students', 'info'
+hbase(main):028:0> put 'students', 's001', 'info:name', 'Elena'
+hbase(main):029:0> put 'students', 's002', 'info:name', 'Raúl'
+hbase(main):030:0> scan 'students'
+
+# -------------------------------
+# 1️⃣2️⃣ Salir del shell
+# -------------------------------
+hbase(main):031:0> exit
